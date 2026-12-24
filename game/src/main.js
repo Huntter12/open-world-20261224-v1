@@ -1437,7 +1437,13 @@ function drawOverlayCard(title, lines, footer) {
   ctx.fillStyle = 'rgba(74,50,32,0.42)';
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   panel(340, 118, 600, 484);
-  text(title, 640, 176, 40, '#b85a1e', 'center', 900);
+  let titleSize = 40;
+  ctx.font = `900 ${titleSize}px "Trebuchet MS", sans-serif`;
+  while (ctx.measureText(title).width > 556 && titleSize > 22) {
+    titleSize -= 2;
+    ctx.font = `900 ${titleSize}px "Trebuchet MS", sans-serif`;
+  }
+  text(title, 640, 176, titleSize, '#b85a1e', 'center', 900);
   let y = 238;
   for (const line of lines) {
     if (line === '') { y += 16; continue; }
@@ -1563,6 +1569,14 @@ function stageShot(name) {
   S.prompt = nearestPrompt();
 }
 if (SHOT) stageShot(SHOT);
+// Playtest staging: the map screenshot's state, but fully simulated, so a
+// headless driver can play the final leg with real input.
+if (params.get('stage') === 'finale') {
+  stageShot('map');
+  S.mode = 'play';
+  S.waypoint = null;
+  S.routeTimer = 0;
+}
 
 // Test hook: read-only snapshot for headless playtests.
 window.__vale = {
